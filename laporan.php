@@ -28,8 +28,11 @@ $tamu = query("SELECT * FROM buku_tamu WHERE tanggal BETWEEN '$tanggal_awal' AND
     </div>
 </div>
 <div class="card shadow mb-4">
-    <div class="card-header py-3">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
         <h6 class="m-0 font-weight-bold text-primary">Data Laporan (<?php echo count($tamu); ?> data)</h6>
+        <a href="export-laporan.php?tanggal_awal=<?php echo $tanggal_awal; ?>&tanggal_akhir=<?php echo $tanggal_akhir; ?>" class="btn btn-success btn-sm">
+            <i class="fas fa-file-excel mr-1"></i> Export Excel
+        </a>
     </div>
     <div class="card-body">
         <div class="table-responsive">
