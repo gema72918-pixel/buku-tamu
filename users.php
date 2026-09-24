@@ -1,10 +1,6 @@
 <?php
 $title = "Data User";
 require 'function.php';
-if($_SESSION['role'] != 'admin') {
-    header("Location: index.php");
-    exit;
-}
 include_once('templates/header.php');
 $users = query("SELECT * FROM users ORDER BY id_user DESC");
 if (isset($_POST['ganti_password'])) {

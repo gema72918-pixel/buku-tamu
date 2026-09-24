@@ -1,10 +1,6 @@
 <?php
 $title = "Data Buku Tamu";
 require 'function.php';
-if($_SESSION['role'] != 'operator') {
-    header("Location: index.php");
-    exit;
-}
 include_once('templates/header.php');
 $tamu = query("SELECT * FROM buku_tamu ORDER BY tanggal DESC");
 if (isset($_POST['tambah'])) {
