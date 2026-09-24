@@ -1,81 +1,59 @@
 <?php
 require 'function.php';
-require 'vendor/autoload.php';
-
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
-use PhpOffice\PhpSpreadsheet\Style\Border;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
 
 $tanggal_awal = isset($_GET['tanggal_awal']) ? $_GET['tanggal_awal'] : date('Y-m-01');
 $tanggal_akhir = isset($_GET['tanggal_akhir']) ? $_GET['tanggal_akhir'] : date('Y-m-d');
 $tamu = query("SELECT * FROM buku_tamu WHERE tanggal BETWEEN '$tanggal_awal' AND '$tanggal_akhir' ORDER BY tanggal DESC");
 
-$spreadsheet = new Spreadsheet();
-$sheet = $spreadsheet->getActiveSheet();
+$filename = 'Laporan_Buku_Tamu_' . date('d-m-Y', strtotime($tanggal_awal)) . '_sd_' . date('d-m-Y', strtotime($tanggal_akhir)) . '.xls';
 
-// Header
-$sheet->setCellValue('A1', 'LAPORAN BUKU TAMU');
-$sheet->mergeCells('A1:G1');
-$sheet->getStyle('A1')->getFont()->setBold(true)->setSize(16);
-$sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-
-$sheet->setCellValue('A2', 'Periode: ' . date('d/m/Y', strtotime($tanggal_awal)) . ' s/d ' . date('d/m/Y', strtotime($tanggal_akhir)));
-$sheet->mergeCells('A2:G2');
-$sheet->getStyle('A2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-
-// Table Header
-$sheet->setCellValue('A4', 'No');
-$sheet->setCellValue('B4', 'Tanggal');
-$sheet->setCellValue('C4', 'Nama Tamu');
-$sheet->setCellValue('D4', 'Alamat');
-$sheet->setCellValue('E4', 'No HP');
-$sheet->setCellValue('F4', 'Bertemu');
-$sheet->setCellValue('G4', 'Kepentingan');
-
-// Style header
-$headerStyle = [
-    'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
-    'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '4472C4']],
-    'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
-    'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN]]
-];
-$sheet->getStyle('A4:G4')->applyFromArray($headerStyle);
-
-// Data
-$row = 5;
-$no = 1;
-foreach ($tamu as $t) {
-    $sheet->setCellValue('A' . $row, $no++);
-    $sheet->setCellValue('B' . $row, date('d/m/Y', strtotime($t['tanggal'])));
-    $sheet->setCellValue('C' . $row, $t['nama_tamu']);
-    $sheet->setCellValue('D' . $row, $t['alamat']);
-    $sheet->setCellValue('E' . $row, $t['no_hp']);
-    $sheet->setCellValue('F' . $row, $t['bertemu']);
-    $sheet->setCellValue('G' . $row, $t['kepentingan']);
-    
-    // Style data
-    $sheet->getStyle('A' . $row . ':G' . $row)->applyFromArray([
-        'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN]]
-    ]);
-    $sheet->getStyle('A' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-    
-    $row++;
-}
-
-// Auto size columns
-foreach (range('A', 'G') as $col) {
-    $sheet->getColumnDimension($col)->setAutoSize(true);
-}
-
-// Output
-$filename = 'Laporan_Buku_Tamu_' . date('d-m-Y', strtotime($tanggal_awal)) . '_sd_' . date('d-m-Y', strtotime($tanggal_akhir)) . '.xlsx';
-header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-header('Content-Disposition: attachment;filename="' . $filename . '"');
-header('Cache-Control: max-age=0');
-
-$writer = new Xlsx($spreadsheet);
-$writer->save('php://output');
-exit;
+header("Content-Type: application/vnd.ms-excel");
+header("Content-Disposition: attachment; filename=\"$filename\"");
+header("Pragma: no-cache");
+header("Expires: 0");
 ?>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid black; padding: 8px; text-align: left; }
+        th { background-color: #4472C4; color: white; font-weight: bold; text-align: center; }
+        .center { text-align: center; }
+        .header { font-size: 16pt; font-weight: bold; text-align: center; }
+        .periode { text-align: center; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <table>
+        <tr>
+            <td colspan="7" class="header">LAPORAN BUKU TAMU</td>
+        </tr>
+        <tr>
+            <td colspan="7" class="periode">Periode: <?php echo date('d/m/Y', strtotime($tanggal_awal)); ?> s/d <?php echo date('d/m/Y', strtotime($tanggal_akhir)); ?></td>
+        </tr>
+        <tr><td colspan="7"></td></tr>
+        <tr>
+            <th>No</th>
+            <th>Tanggal</th>
+            <th>Nama Tamu</th>
+            <th>Alamat</th>
+            <th>No HP</th>
+            <th>Bertemu</th>
+            <th>Kepentingan</th>
+        </tr>
+        <?php $no = 1; foreach ($tamu as $t): ?>
+        <tr>
+            <td class="center"><?php echo $no++; ?></td>
+            <td><?php echo date('d/m/Y', strtotime($t['tanggal'])); ?></td>
+            <td><?php echo htmlspecialchars($t['nama_tamu']); ?></td>
+            <td><?php echo htmlspecialchars($t['alamat']); ?></td>
+            <td><?php echo htmlspecialchars($t['no_hp']); ?></td>
+            <td><?php echo htmlspecialchars($t['bertemu']); ?></td>
+            <td><?php echo htmlspecialchars($t['kepentingan']); ?></td>
+        </tr>
+        <?php endforeach; ?>
+    </table>
+</body>
+</html>
