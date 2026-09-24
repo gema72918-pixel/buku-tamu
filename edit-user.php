@@ -1,7 +1,7 @@
 <?php
 $title = "Edit Data User";
 require 'function.php';
-if($_SESSION['role'] != 'operator') {
+if($_SESSION['role'] != 'admin') {
     header("Location: index.php");
     exit;
 }
@@ -16,6 +16,7 @@ if (isset($_POST['simpan'])) {
     }
 }
 ?>
+
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
     <h1 class="h3 mb-0 text-gray-800">Edit Data User</h1>
     <a href="users.php" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left mr-1"></i>Kembali</a>

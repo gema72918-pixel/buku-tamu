@@ -1,7 +1,7 @@
 <?php
 $title = "Edit Data Tamu";
 require 'function.php';
-if($_SESSION['role'] != 'admin') {
+if($_SESSION['role'] != 'operator') {
     header("Location: index.php");
     exit;
 }

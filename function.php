@@ -11,12 +11,26 @@ function query($sql) {
 }
 function uploadGambar() {
     $namaFile = $_FILES['gambar']['name'];
+    $ukuranFile = $_FILES['gambar']['size'];
     $error = $_FILES['gambar']['error'];
     $tmpName = $_FILES['gambar']['tmp_name'];
     if($error === 4) {
         return '';
     }
-    $namaFileBaru = uniqid() . '_' . $namaFile;
+    $ekstensiGambarValid = ['jpg','jpeg','png'];
+    $ekstensiGambar = explode('.', $namaFile);
+    $ekstensiGambar = strtolower(end($ekstensiGambar));
+    if(!in_array($ekstensiGambar, $ekstensiGambarValid)) {
+        echo "<script>alert('Yang anda upload bukan gambar!');</script>";
+        return false;
+    }
+    if($ukuranFile > 2000000) {
+        echo "<script>alert('Ukuran gambar terlalu besar!');</script>";
+        return false;
+    }
+    $namaFileBaru = uniqid();
+    $namaFileBaru .= '.';
+    $namaFileBaru .= $ekstensiGambar;
     move_uploaded_file($tmpName, 'assets/upload_gambar/' . $namaFileBaru);
     return $namaFileBaru;
 }
@@ -29,8 +43,11 @@ function tambah($data) {
     $bertemu = $data['bertemu'];
     $kepentingan = $data['kepentingan'];
     $gambar = uploadGambar();
-    $sql = "INSERT INTO buku_tamu (tanggal, nama_tamu, alamat, no_hp, bertemu, kepentingan, gambar) VALUES ('$tanggal', '$nama_tamu', '$alamat', '$no_hp', '$bertemu', '$kepentingan', '$gambar')";
-    mysqli_query($koneksi, $sql);
+    if($gambar === false) {
+        return false;
+    }
+    $query = "INSERT INTO buku_tamu VALUES ('', '$tanggal', '$nama_tamu', '$alamat', '$no_hp', '$bertemu', '$kepentingan', '$gambar')";
+    mysqli_query($koneksi, $query);
     return mysqli_affected_rows($koneksi);
 }
 function ubah($data) {
@@ -47,22 +64,15 @@ function ubah($data) {
         $gambar = $gambarLama;
     } else {
         $gambar = uploadGambar();
-        if($gambarLama && file_exists('assets/upload_gambar/' . $gambarLama)) {
-            unlink('assets/upload_gambar/' . $gambarLama);
-        }
     }
-    $sql = "UPDATE buku_tamu SET tanggal = '$tanggal', nama_tamu = '$nama_tamu', alamat = '$alamat', no_hp = '$no_hp', bertemu = '$bertemu', kepentingan = '$kepentingan', gambar = '$gambar' WHERE id_tamu = $id_tamu";
-    mysqli_query($koneksi, $sql);
+    $query = "UPDATE buku_tamu SET tanggal = '$tanggal', nama_tamu = '$nama_tamu', alamat = '$alamat', no_hp = '$no_hp', bertemu = '$bertemu', kepentingan = '$kepentingan', gambar = '$gambar' WHERE id_tamu = $id_tamu";
+    mysqli_query($koneksi, $query);
     return mysqli_affected_rows($koneksi);
 }
-function tambah_user($data) {
+function hapus_tamu($id) {
     global $koneksi;
-    $username = $data['username'];
-    $password = md5($data['password']);
-    $nama_lengkap = $data['nama_lengkap'];
-    $role = $data['role'];
-    $sql = "INSERT INTO users (username, password, nama_lengkap, role) VALUES ('$username', '$password', '$nama_lengkap', '$role')";
-    mysqli_query($koneksi, $sql);
+    $query = "DELETE FROM buku_tamu WHERE id_tamu = $id";
+    mysqli_query($koneksi, $query);
     return mysqli_affected_rows($koneksi);
 }
 function ubah_user($data) {
@@ -71,16 +81,16 @@ function ubah_user($data) {
     $username = $data['username'];
     $nama_lengkap = $data['nama_lengkap'];
     $role = $data['role'];
-    $sql = "UPDATE users SET username = '$username', nama_lengkap = '$nama_lengkap', role = '$role' WHERE id_user = $id_user";
-    mysqli_query($koneksi, $sql);
+    $query = "UPDATE users SET username = '$username', nama_lengkap = '$nama_lengkap', role = '$role' WHERE id_user = $id_user";
+    mysqli_query($koneksi, $query);
     return mysqli_affected_rows($koneksi);
 }
 function ganti_password($data) {
     global $koneksi;
     $id_user = $data['id_user'];
-    $password = md5($data['password']);
-    $sql = "UPDATE users SET password = '$password' WHERE id_user = $id_user";
-    mysqli_query($koneksi, $sql);
+    $password = $data['password'];
+    $query = "UPDATE users SET password = '$password' WHERE id_user = $id_user";
+    mysqli_query($koneksi, $query);
     return mysqli_affected_rows($koneksi);
 }
 ?>

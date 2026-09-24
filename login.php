@@ -8,7 +8,7 @@ require 'koneksi.php';
 $error = false;
 if(isset($_POST['login'])) {
     $username = $_POST['username'];
-    $password = md5($_POST['password']);
+    $password = $_POST['password'];
     $result = mysqli_query($koneksi, "SELECT * FROM users WHERE username = '$username' AND password = '$password'");
     if(mysqli_num_rows($result) === 1) {
         $row = mysqli_fetch_assoc($result);
