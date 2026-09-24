@@ -1,10 +1,6 @@
 <?php
 $title = "Edit Data User";
 require 'function.php';
-if($_SESSION['role'] != 'admin') {
-    header("Location: index.php");
-    exit;
-}
 include_once('templates/header.php');
 $id = $_GET['id'];
 $u = query("SELECT * FROM users WHERE id_user = $id")[0];

@@ -1,10 +1,6 @@
 <?php
 $title = "Edit Data Tamu";
 require 'function.php';
-if($_SESSION['role'] != 'operator') {
-    header("Location: index.php");
-    exit;
-}
 include_once('templates/header.php');
 $id = $_GET['id'];
 $t = query("SELECT * FROM buku_tamu WHERE id_tamu = $id")[0];
