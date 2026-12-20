@@ -1,4 +1,9 @@
 <?php
+session_start();
+if(!isset($_SESSION['login'])) {
+    header("Location: login.php");
+    exit;
+}
 require 'function.php';
 
 $tanggal_awal = isset($_GET['tanggal_awal']) ? $_GET['tanggal_awal'] : date('Y-m-01');

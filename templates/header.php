@@ -33,18 +33,22 @@ if(!isset($_SESSION['login'])) {
             </li>
             <hr class="sidebar-divider">
             <div class="sidebar-heading">Menu</div>
+            <?php if($_SESSION['role'] == 'operator'): ?>
             <li class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'buku-tamu.php') ? 'active' : ''; ?>">
                 <a class="nav-link" href="buku-tamu.php">
                     <i class="fas fa-fw fa-book"></i>
                     <span>Buku Tamu</span>
                 </a>
             </li>
+            <?php endif; ?>
+            <?php if($_SESSION['role'] == 'admin'): ?>
             <li class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'users.php') ? 'active' : ''; ?>">
                 <a class="nav-link" href="users.php">
                     <i class="fas fa-fw fa-users"></i>
                     <span>User</span>
                 </a>
             </li>
+            <?php endif; ?>
             <li class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'laporan.php') ? 'active' : ''; ?>">
                 <a class="nav-link" href="laporan.php">
                     <i class="fas fa-fw fa-file-alt"></i>

@@ -2,6 +2,10 @@
 $title = "Edit Data Tamu";
 require 'function.php';
 include_once('templates/header.php');
+if($_SESSION['role'] != 'operator') {
+    echo "<script>alert('Akses ditolak!'); document.location.href = 'index.php';</script>";
+    exit;
+}
 $id = $_GET['id'];
 $t = query("SELECT * FROM buku_tamu WHERE id_tamu = $id")[0];
 if (isset($_POST['simpan'])) {

@@ -2,6 +2,10 @@
 $title = "Edit Data User";
 require 'function.php';
 include_once('templates/header.php');
+if($_SESSION['role'] != 'admin') {
+    echo "<script>alert('Akses ditolak!'); document.location.href = 'index.php';</script>";
+    exit;
+}
 $id = $_GET['id'];
 $u = query("SELECT * FROM users WHERE id_user = $id")[0];
 if (isset($_POST['simpan'])) {

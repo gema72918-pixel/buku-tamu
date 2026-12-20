@@ -2,6 +2,10 @@
 $title = "Data Buku Tamu";
 require 'function.php';
 include_once('templates/header.php');
+if($_SESSION['role'] != 'operator') {
+    echo "<script>alert('Akses ditolak!'); document.location.href = 'index.php';</script>";
+    exit;
+}
 $tamu = query("SELECT * FROM buku_tamu ORDER BY tanggal DESC");
 if (isset($_POST['tambah'])) {
     if (tambah($_POST) > 0) {

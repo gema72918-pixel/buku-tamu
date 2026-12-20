@@ -89,7 +89,38 @@ function ganti_password($data) {
     global $koneksi;
     $id_user = $data['id_user'];
     $password = $data['password'];
+    
+    // Check password length
+    if(strlen($password) < 8) {
+        echo "<script>alert('Password minimal 8 karakter!');</script>";
+        return false;
+    }
+    
     $query = "UPDATE users SET password = '$password' WHERE id_user = $id_user";
+    mysqli_query($koneksi, $query);
+    return mysqli_affected_rows($koneksi);
+}
+function tambah_user($data) {
+    global $koneksi;
+    $username = $data['username'];
+    $password = $data['password'];
+    $nama_lengkap = $data['nama_lengkap'];
+    $role = $data['role'];
+    
+    // Check duplicate username
+    $check = mysqli_query($koneksi, "SELECT username FROM users WHERE username = '$username'");
+    if(mysqli_num_rows($check) > 0) {
+        echo "<script>alert('Username sudah digunakan!');</script>";
+        return false;
+    }
+    
+    // Check password length
+    if(strlen($password) < 8) {
+        echo "<script>alert('Password minimal 8 karakter!');</script>";
+        return false;
+    }
+    
+    $query = "INSERT INTO users VALUES ('', '$username', '$password', '$nama_lengkap', '$role')";
     mysqli_query($koneksi, $query);
     return mysqli_affected_rows($koneksi);
 }
